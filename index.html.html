@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>心理戰傷救護 線上測驗與題庫管理系統</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            olive: {
+              50: '#f4f6f4',
+              100: '#e5ebe6',
+              200: '#ccd7ce',
+              600: '#3f5a47',
+              700: '#314738',
+              800: '#27382c',
+              900: '#1d2920',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+      width: 100%;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background-color: #f5f6f4;
+      color: #1f2937;
+    }
+    #view-quiz, #quizQuestionsContainer {
+      overflow-x: hidden;
+      max-width: 100%;
+      touch-action: pan-y;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Navigation -->
+  <header class="bg-olive-800 text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button id="brandBtn" class="flex items-center gap-2.5 text-left hover:opacity-90 transition shrink-0">
+        <span class="w-9 h-9 rounded-lg bg-olive-600/80 border border-white/15 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-plus" class="w-5 h-5 text-emerald-100"></i>
+        </span>
+        <div class="leading-tight">
+          <div class="font-bold text-sm sm:text-base tracking-wide">心理戰傷救護測驗</div>
+          <div class="text-[11px] text-emerald-100/80 hidden sm:block">iCOVER 線上評量與題庫管理</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1 sm:gap-2">
+        <button data-nav="home" class="nav-btn px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="pen-line" class="w-4 h-4"></i>
+          <span>測驗首頁</span>
+        </button>
+        <button data-nav="history" class="nav-btn px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span>成績查詢</span>
+        </button>
+        <button data-nav="admin" class="nav-btn px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="lock" id="adminLockIcon" class="w-4 h-4"></i>
+          <span>題庫管理</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 overflow-x-hidden">
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-br from-olive-800 via-olive-700 to-olive-600 px-6 sm:px-8 py-8 sm:py-10 text-white">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-medium mb-4">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+            <span>可隨時重複測驗・自動評分</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">心理戰傷救護（iCOVER）線上測驗</h1>
+          <p class="text-emerald-50/90 text-sm sm:text-base max-w-2xl leading-relaxed">
+            輸入姓名即可立即開始測驗。系統支援題目與選項隨機打亂，作答完畢後自動評分並即時提供詳細解析與歷史成績查詢。
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Stats Summary -->
+          <div id="homeStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+
+          <!-- Start Form -->
+          <div class="bg-olive-50/70 border border-olive-200/80 rounded-xl p-5 sm:p-6 space-y-4">
+            <div>
+              <label for="takerNameInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                測驗者姓名 <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="takerNameInput"
+                type="text"
+                placeholder="請輸入您的姓名（例如：王小明）"
+                maxlength="40"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-olive-600 focus:border-olive-600 transition text-base"
+              />
+              <p id="homeNameError" class="text-xs text-rose-600 mt-1.5 hidden">請先輸入姓名再開始測驗。</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 pt-1">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="shuffleQuestionsToggle" type="checkbox" checked class="w-4 h-4 rounded text-olive-700 focus:ring-olive-600 border-slate-300 accent-olive-700" />
+                <span class="text-sm text-slate-700 font-medium">隨機打亂題目順序</span>
+              </label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="shuffleOptionsToggle" type="checkbox" checked class="w-4 h-4 rounded text-olive-700 focus:ring-olive-600 border-slate-300 accent-olive-700" />
+                <span class="text-sm text-slate-700 font-medium">隨機打亂單選題選項</span>
+              </label>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button id="startQuizBtn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-olive-700 hover:bg-olive-800 text-white font-semibold shadow-sm transition cursor-pointer">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>開始測驗</span>
+              </button>
+              <button id="quickHistoryBtn" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium border border-slate-300 transition cursor-pointer">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>查看我的歷史成績</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5 text-xs text-slate-500 leading-relaxed pt-1">
+            <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+            <span>
+              是非題與單選題採精準比對自動計分；簡答題採關鍵概念智慧比對給分（每題最高 8 分），交卷後將顯示命中的關鍵概念與完整參考答案。所有資料儲存於本機瀏覽器。
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="view-quiz" class="hidden fade-in space-y-5">
+      <!-- Sticky Progress Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sticky top-[72px] z-20 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-olive-100 text-olive-800 text-xs font-semibold">
+              <i data-lucide="user" class="w-3.5 h-3.5"></i>
+              <span id="quizTakerDisplay"></span>
+            </span>
+            <span id="quizShuffleBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium">
+              <i data-lucide="shuffle" class="w-3 h-3"></i>
+              <span>已隨機排序</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs sm:text-sm font-semibold text-slate-700">
+              已完成 <span id="quizAnsweredCount" class="text-olive-700">0</span> / <span id="quizTotalCount">0</span> 題
+            </span>
+            <button id="cancelQuizBtn" class="text-xs text-slate-500 hover:text-rose-600 font-medium transition cursor-pointer">
+              取消測驗
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-olive-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button data-jump="section-tf" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition cursor-pointer">一、是非題</button>
+          <button data-jump="section-mcq" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition cursor-pointer">二、單選題</button>
+          <button data-jump="section-sa" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition cursor-pointer">三、簡答題</button>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="quizQuestionsContainer" class="space-y-8"></div>
+
+      <!-- Submit Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-slate-600">
+          確認所有題目作答完成後，請點擊交卷進行自動評分。
+        </div>
+        <button id="submitQuizBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-olive-700 hover:bg-olive-800 text-white font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>交卷並自動評分</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="view-result" class="hidden fade-in space-y-6">
+      <div id="resultSummaryCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <i data-lucide="list-checks" class="w-5 h-5 text-olive-700"></i>
+          <span>逐題批改詳解</span>
+        </h2>
+        <div class="flex gap-2">
+          <button data-res-filter="all" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-olive-700 text-white cursor-pointer">全部</button>
+          <button data-res-filter="wrong" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 cursor-pointer">僅看未滿分</button>
+        </div>
+      </div>
+      <div id="resultDetailsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section id="view-history" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="history" class="w-6 h-6 text-olive-700"></i>
+            <span>歷史成績查詢</span>
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">只要輸入您的姓名，即可查看所有歷次測驗分數與作答詳解。</p>
+        </div>
+
+        <form id="historySearchForm" class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="historyNameInput"
+            type="text"
+            placeholder="請輸入測驗者姓名"
+            class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-olive-600 focus:border-olive-600"
+          />
+          <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-olive-700 hover:bg-olive-800 text-white font-semibold transition cursor-pointer shrink-0">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>查詢紀錄</span>
+          </button>
+        </form>
+
+        <div id="historyRecentChips" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+
+      <div id="historyResultsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <!-- Locked State -->
+      <div id="adminLockScreen" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="w-12 h-12 rounded-xl bg-olive-100 text-olive-700 flex items-center justify-center mx-auto">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div class="text-center">
+          <h1 class="text-xl font-bold text-slate-800">管理員身分驗證</h1>
+          <p class="text-sm text-slate-500 mt-1">僅限管理員可修改、新增、刪除題庫及檢視全部成績。</p>
+        </div>
+        <form id="adminLoginForm" class="space-y-4">
+          <div>
+            <label for="adminPwdInput" class="block text-sm font-medium text-slate-700 mb-1">管理員密碼</label>
+            <input
+              id="adminPwdInput"
+              type="password"
+              placeholder="請輸入管理員密碼"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-olive-600"
+            />
+            <p id="adminLoginError" class="text-xs text-rose-600 mt-1.5 hidden">密碼錯誤，請重新輸入。</p>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white font-semibold transition cursor-pointer">
+            解鎖題庫管理
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Dashboard -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl font-bold text-slate-800">題庫與成績管理後台</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">已解鎖</span>
+            </div>
+            <p id="adminBankSummary" class="text-sm text-slate-500 mt-1"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="adminLogoutBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>鎖定登出</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+          <button data-admin-tab="questions" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer">題庫管理</button>
+          <button data-admin-tab="records" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer">所有測驗紀錄</button>
+          <button data-admin-tab="settings" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer">備份與密碼設定</button>
+        </div>
+
+        <!-- Tab: Questions -->
+        <div id="admin-tab-questions" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-qfilter="all" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">全部</button>
+              <button data-qfilter="tf" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">是非題</button>
+              <button data-qfilter="mcq" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">單選題</button>
+              <button data-qfilter="sa" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">簡答題</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="adminSearchInput" type="text" placeholder="搜尋題目關鍵字..." class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-olive-600 w-full sm:w-52" />
+              <button id="addQuestionBtn" class="px-4 py-2 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>新增題目</span>
+              </button>
+            </div>
+          </div>
+          <div id="adminQuestionsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab: Records -->
+        <div id="admin-tab-records" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input id="adminRecordSearch" type="text" placeholder="依姓名篩選測驗紀錄..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-olive-600 w-full sm:w-64" />
+            <div class="flex gap-2">
+              <button id="exportRecordsCsvBtn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>匯出 CSV</span>
+              </button>
+            </div>
+          </div>
+          <div id="adminRecordsContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab: Settings -->
+        <div id="admin-tab-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="key-round" class="w-5 h-5 text-olive-700"></i>
+              <span>修改管理員密碼</span>
+            </h3>
+            <form id="changePwdForm" class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">目前密碼</label>
+                <input id="oldPwdInput" type="password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">新密碼（至少 4 碼）</label>
+                <input id="newPwdInput" type="password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">確認新密碼</label>
+                <input id="confirmPwdInput" type="password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-sm font-semibold cursor-pointer">
+                更新密碼
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="database" class="w-5 h-5 text-olive-700"></i>
+              <span>題庫備份與還原</span>
+            </h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              可將您修改後的題庫匯出成 JSON 檔案備份，或於其他裝置匯入。
+            </p>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="exportBankBtn" class="px-4 py-2.5 rounded-xl bg-olive-50 border border-olive-200 hover:bg-olive-100 text-olive-800 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>匯出題庫 JSON</span>
+              </button>
+              <label class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>匯入題庫 JSON</span>
+                <input id="importBankInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <hr class="border-slate-200" />
+            <div>
+              <button id="resetBankBtn" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>還原預設 35 題題庫</span>
+              </button>
+              <p class="text-xs text-slate-400 mt-1.5">此操作將覆蓋目前的題庫修改（不影響已保存的歷史成績）。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Question Editor -->
+  <div id="questionModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="questionModalTitle" class="text-lg font-bold text-slate-800">新增題目</h3>
+        <button id="closeQuestionModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="questionEditorForm" class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">題型</label>
+            <select id="qEditType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+              <option value="tf">是非題</option>
+              <option value="mcq">單選題</option>
+              <option value="sa">簡答題</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">配分</label>
+            <input id="qEditPoints" type="number" min="0.5" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">題目內容 <span class="text-rose-500">*</span></label>
+          <textarea id="qEditText" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600"></textarea>
+        </div>
+
+        <!-- TF Fields -->
+        <div id="qEditTfFields" class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-700">正確答案</label>
+          <div class="flex gap-3">
+            <label class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-300 cursor-pointer has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-600 has-[:checked]:text-emerald-800">
+              <input type="radio" name="qTfAnswer" value="true" class="accent-emerald-600" />
+              <span class="font-semibold text-sm">○ 正確</span>
+            </label>
+            <label class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-300 cursor-pointer has-[:checked]:bg-rose-50 has-[:checked]:border-rose-600 has-[:checked]:text-rose-800">
+              <input type="radio" name="qTfAnswer" value="false" class="accent-rose-600" />
+              <span class="font-semibold text-sm">✕ 錯誤</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- MCQ Fields -->
+        <div id="qEditMcqFields" class="hidden space-y-2.5">
+          <label class="block text-xs font-semibold text-slate-700">選項內容（請勾選唯一正確答案）</label>
+          <div id="mcqOptionInputs" class="space-y-2"></div>
+        </div>
+
+        <!-- SA Fields -->
+        <div id="qEditSaFields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">參考答案</label>
+            <textarea id="qEditRefAnswer" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">自動評分關鍵詞群組（每行一組核心概念，同組同義詞以 / 分隔）</label>
+            <textarea id="qEditKeywords" rows="5" placeholder="例：&#10;Identify/識別/辨識&#10;Connect/聯繫/連結/聯結" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-olive-600"></textarea>
+            <p class="text-[11px] text-slate-500 mt-1">系統將依命中組數比例自動給分；若留空則依與參考答案的文字相似度估算。</p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+          <button type="button" id="cancelQuestionModalBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium cursor-pointer">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-sm font-semibold cursor-pointer">儲存題目</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Dialog -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 fade-in">
+      <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-800">確認操作</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium cursor-pointer">取消</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-sm font-semibold cursor-pointer">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <footer class="py-5 text-center text-xs text-slate-400">
+    心理戰傷救護（iCOVER）線上測驗系統・資料儲存於瀏覽器本機
+  </footer>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEYS = {
+    bank: 'icover_quiz_bank_v2',
+    history: 'icover_quiz_history_v1',
+    adminPwd: 'icover_quiz_admin_pwd_v1'
+  };
+
+  const DEFAULT_ADMIN_PWD = 'admin1234';
+
+  const DEFAULT_QUESTIONS = [
+    // 一、是非題（15題，每題2分）
+    { id: 'tf_1', type: 'tf', points: 2, text: '「辨識（Identify）」的目的，是瞭解當前戰況。', answer: false },
+    { id: 'tf_2', type: 'tf', points: 2, text: '「建立聯結（Connect）」的重點是與對方建立連結。', answer: true },
+    { id: 'tf_3', type: 'tf', points: 2, text: '「確認事實（Verify Facts）」的目的是要求對方立即執行任務。', answer: false },
+    { id: 'tf_4', type: 'tf', points: 2, text: '「建立時序（Establish Order of Events）」是協助對方瞭解事件發生的先後順序。', answer: true },
+    { id: 'tf_5', type: 'tf', points: 2, text: '「要求行動（Request Action）」是要求執行簡單明確的行動。', answer: true },
+    { id: 'tf_6', type: 'tf', points: 2, text: '「提供承諾（Offer Commitment）」是提供支持與安全感。', answer: true },
+    { id: 'tf_7', type: 'tf', points: 2, text: '「辨識（Identify）」是「心理戰傷救護」的第一個步驟。', answer: true },
+    { id: 'tf_8', type: 'tf', points: 2, text: '「要求行動（Request Action）」主要是讓對方回憶事件經過。', answer: false },
+    { id: 'tf_9', type: 'tf', points: 2, text: '「確認事實（Verify Facts）」可利用簡單問題確認基本資訊。', answer: true },
+    { id: 'tf_10', type: 'tf', points: 2, text: '「建立時序（Establish Order of Events）」是在建立事件脈絡。', answer: true },
+    { id: 'tf_11', type: 'tf', points: 2, text: '「建立聯結（Connect）」可以透過呼叫姓名建立連結。', answer: true },
+    { id: 'tf_12', type: 'tf', points: 2, text: '「確認事實（Verify Facts）」主要是在建立事件順序。', answer: false },
+    { id: 'tf_13', type: 'tf', points: 2, text: '「要求行動（Request Action）」是「心理戰傷救護」最後一個步驟。', answer: true },
+    { id: 'tf_14', type: 'tf', points: 2, text: '「提供承諾（Offer Commitment）」可以使用簡短而堅定的支持語句。', answer: true },
+    { id: 'tf_15', type: 'tf', points: 2, text: '「建立時序（Establish Order of Events）」是在協助對方掌握目前情況。', answer: true },
+
+    // 二、單選題（15題，每題2分）
+    { id: 'mcq_1', type: 'mcq', points: 2, text: '「提供承諾（Offer Commitment）」代表意義為何？', options: ['觀察戰場風險', '建立安全感', '喚醒現實意識', '促成行動'], answerIndex: 1 },
+    { id: 'mcq_2', type: 'mcq', points: 2, text: '下列何者屬於「建立聯結（Connect）」？', options: ['呼叫對方姓名', '說明事件順序', '指派任務', '詢問任務內容'], answerIndex: 0 },
+    { id: 'mcq_3', type: 'mcq', points: 2, text: '「你是哪個單位？」屬於哪一個步驟？', options: ['確認事實', '要求行動', '建立時序', '建立聯結'], answerIndex: 0 },
+    { id: 'mcq_4', type: 'mcq', points: 2, text: '「剛才完成撤離，現在已到安全位置」屬於哪一個步驟？', options: ['確認事實', '要求行動', '建立時序', '提供承諾'], answerIndex: 2 },
+    { id: 'mcq_5', type: 'mcq', points: 2, text: '下列何者最符合「要求行動（Request Action）」？', options: ['跟我一起移動', '你還好嗎？', '我是你的同袍', '請告訴我你的姓名'], answerIndex: 0 },
+    { id: 'mcq_6', type: 'mcq', points: 2, text: '「心理戰傷救護」中的「要求行動（Request Action）」代表意義為何？', options: ['給予明確提示並促成行動', '建立安全感', '確認事實', '提供承諾'], answerIndex: 0 },
+    { id: 'mcq_7', type: 'mcq', points: 2, text: '下列哪一句屬於「確認事實（Verify Facts）」？', options: ['你叫什麼名字？', '跟著我走', '我們一起面對', '剛才完成撤離'], answerIndex: 0 },
+    { id: 'mcq_8', type: 'mcq', points: 2, text: '下列哪一句最符合「建立時序（Establish Order of Events）」？', options: ['現在我們準備前往集合點', '你是哪個單位？', '我在這裡', '握住我的手'], answerIndex: 0 },
+    { id: 'mcq_9', type: 'mcq', points: 2, text: '「建立聯結（Connect）」最重要的目的為何？', options: ['使對方恢復現實意識', '指派任務', '確認事件順序', '提供任務說明'], answerIndex: 0 },
+    { id: 'mcq_10', type: 'mcq', points: 2, text: '下列哪一項屬於「要求行動（Request Action）」？', options: ['請拿起你的裝備', '我是你的同袍', '你記得發生什麼事嗎？', '現在已經安全'], answerIndex: 0 },
+    { id: 'mcq_11', type: 'mcq', points: 2, text: '「建立時序（Establish Order of Events）」代表意義為何？', options: ['使對方在時間與環境重新定位', '給予明確且具體指令', '恢復現實意識', '判斷對方及環境狀況'], answerIndex: 2 },
+    { id: 'mcq_12', type: 'mcq', points: 2, text: '下列哪一句最符合「提供承諾（Offer Commitment）」？', options: ['我在這裡陪你', '你叫什麼名字？', '請拿起裝備', '現在幾點？'], answerIndex: 0 },
+    { id: 'mcq_13', type: 'mcq', points: 2, text: '「確認事實（Verify Facts）」最適合提出哪一類問題？', options: ['簡單事實', '人生規劃', '心理分析', '家庭背景'], answerIndex: 0 },
+    { id: 'mcq_14', type: 'mcq', points: 2, text: '「建立聯結（Connect）」的目的為何？', options: ['判斷對方及環境狀況', '恢復現實意識', '分派任務', '評估作戰能力'], answerIndex: 1 },
+    { id: 'mcq_15', type: 'mcq', points: 2, text: '下列哪一項屬於「建立時序（Establish Order of Events）」？', options: ['接下來我們前往集合點', '你叫什麼名字？', '我會陪著你', '握住我的手'], answerIndex: 0 },
+
+    // 三、簡答題（5題，每題4分）
+    {
+      id: 'sa_1', type: 'sa', points: 8,
+      text: '請依序寫出「心理戰傷救護」六個步驟。',
+      refAnswer: 'Identify－識別\nConnect－聯繫／連結\nOffer Commitment－提供承諾\nVerify Facts－驗證事實\nEstablish Order of Events－重建事件順序\nRequest Action－要求行動',
+      keywordGroups: [
+        ['identify', '識別', '辨識'],
+        ['connect', '聯繫', '連結', '聯結'],
+        ['offer commitment', '提供承諾', '承諾'],
+        ['verify facts', '驗證事實', '確認事實'],
+        ['establish order', '重建事件順序', '建立時序', '事件順序', '順序'],
+        ['request action', '要求行動']
+      ],
+      requireOrder: true
+    },
+    {
+      id: 'sa_2', type: 'sa', points: 8,
+      text: '請依序簡述「心理戰傷救護」六個步驟的重要性。',
+      refAnswer: '1. Identify－識別：察覺官兵是否呈現急性壓力狀態。\n2. Connect－聯繫／連結：透過眼神、語言、輕觸（拍肩／握手）等方式，把人員帶回當下。\n3. Offer Commitment－提供承諾：告訴對方你會在這裡支持他，不會離開，以建立安全感。\n4. Verify Facts－驗證事實：問一些簡單、事實性的問題（如現在在哪裡？我們在執行什麼任務？）來刺激其邏輯思考，幫助大腦恢復運作。\n5. Establish Order of Events－重建事件順序：請當事人簡要回顧「事情是怎麼發生」、「接下來要做什麼」，以幫助重新理清思緒、恢復判斷能力。\n6. Request Action－要求行動：請對方做一件簡單明確的動作，如「請站起來走幾步」或「把裝備拿起來」等，讓官兵重新投入行動。',
+      keywordGroups: [
+        ['急性壓力', '察覺', '壓力狀態', '壓力'],
+        ['眼神', '輕觸', '拍肩', '握手', '帶回當下', '連結', '聯結', '聯繫'],
+        ['支持', '不會離開', '不離開', '安全感', '陪伴', '陪你'],
+        ['簡單', '事實性', '事實', '邏輯', '大腦', '運作'],
+        ['回顧', '怎麼發生', '接下來', '理清思緒', '釐清思緒', '判斷能力', '判斷', '順序', '時序'],
+        ['簡單明確', '動作', '站起來', '裝備', '重新投入', '投入行動']
+      ],
+      requireOrder: false
+    },
+    {
+      id: 'sa_3', type: 'sa', points: 8,
+      text: '請寫出「提供承諾（Offer Commitment）」可以使用的兩句支持性語句。',
+      refAnswer: '告訴對方你會在這裡支持他，不會離開，以減少孤立感。\n例如：「我在這裡陪你。」、「我們一起處理。」、「你不是一個人。」',
+      keywordGroups: [
+        ['我在這裡', '我會在這裡', '我會陪著你', '陪你', '不會離開', '不離開', '支持你', '在這裡陪你'],
+        ['一起處理', '一起面對', '我們一起', '不是一個人', '你不是孤單', '減少孤立']
+      ],
+      requireOrder: false
+    },
+    {
+      id: 'sa_4', type: 'sa', points: 8,
+      text: '請說明「確認事實（Verify Facts）」與「建立時序（Establish Order of Events）」的主要目的。',
+      refAnswer: 'Verify Facts－驗證事實：問一些簡單、事實性的問題（如現在在哪裡？我們在執行什麼任務？）來刺激其邏輯思考，幫助大腦恢復運作。\nEstablish Order of Events－重建事件順序：請當事人簡要回顧「事情是怎麼發生」、「接下來要做什麼」，以幫助重新理清思緒、恢復判斷能力。',
+      keywordGroups: [
+        ['簡單', '事實性', '在哪裡', '什麼任務', '基本資訊'],
+        ['邏輯', '邏輯思考', '大腦', '恢復運作'],
+        ['回顧', '怎麼發生', '接下來', '先後順序', '脈絡', '事件順序'],
+        ['理清思緒', '釐清思緒', '判斷能力', '判斷', '重新定位']
+      ],
+      requireOrder: false
+    },
+    {
+      id: 'sa_5', type: 'sa', points: 8,
+      text: '請說明「建立聯結（Connect）」與「要求行動（Request Action）」的主要目的。',
+      refAnswer: 'Connect－聯繫／連結：透過眼神、語言、輕觸（拍肩／握手）等方式，把人員帶回當下。\nRequest Action－要求行動：請對方做到一件簡單明確的動作，如「請站起來走幾步」或「把裝備拿起來」等，讓其重新投入行動。',
+      keywordGroups: [
+        ['眼神', '語言', '輕觸', '拍肩', '握手', '呼叫姓名', '叫姓名', '建立連結', '建立聯繫'],
+        ['帶回當下', '恢復現實', '現實意識', '回到當下'],
+        ['簡單明確', '站起來', '裝備', '動作', '明確指令', '明確提示'],
+        ['重新投入', '投入行動', '促成行動', '行動']
+      ],
+      requireOrder: false
+    }
+  ];
+
+  // Safe Storage Helpers
+  function safeGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function safeSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      // Fallback in-memory only
+    }
+  }
+
+  // App State
+  let questionBank = safeGet(STORAGE_KEYS.bank, null);
+  if (!Array.isArray(questionBank) || questionBank.length === 0) {
+    questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+    safeSet(STORAGE_KEYS.bank, questionBank);
+  }
+  let historyRecords = safeGet(STORAGE_KEYS.history, []);
+  if (!Array.isArray(historyRecords)) historyRecords = [];
+
+  let adminPassword = safeGet(STORAGE_KEYS.adminPwd, DEFAULT_ADMIN_PWD);
+  let isAdminUnlocked = false;
+  let currentView = 'home';
+  let currentAdminTab = 'questions';
+  let currentQuestionFilter = 'all';
+  let currentResultFilter = 'all';
+  let activeQuiz = null; // { takerName, shuffled, items: [...] }
+  let activeResultRecord = null;
+  let editingQuestionId = null;
+
+  // Utilities
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function roundHalf(n) {
+    return Math.round(n * 2) / 2;
+  }
+
+  function formatScore(n) {
+    return Number.isInteger(n) ? String(n) : Number(n).toFixed(1);
+  }
+
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    const styles = {
+      success: 'bg-olive-800 text-white border-olive-700',
+      error: 'bg-rose-700 text-white border-rose-600',
+      info: 'bg-slate-800 text-white border-slate-700'
+    };
+    el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium fade-in flex items-center gap-2 ${styles[type] || styles.info}`;
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 250);
+    }, 2800);
+  }
+
+  function showConfirm(title, message, okLabel = '確認', isDanger = false) {
+    return new Promise(resolve => {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      okBtn.textContent = okLabel;
+      okBtn.className = isDanger
+        ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer'
+        : 'px-4 py-2 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-sm font-semibold cursor-pointer';
+      modal.classList.remove('hidden');
+
+      const cleanup = (result) => {
+        modal.classList.add('hidden');
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+        resolve(result);
+      };
+      const onOk = () => cleanup(true);
+      const onCancel = () => cleanup(false);
+      okBtn.addEventListener('click', onOk);
+      cancelBtn.addEventListener('click', onCancel);
+    });
+  }
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+
+  function getBankStats() {
+    const tf = questionBank.filter(q => q.type === 'tf');
+    const mcq = questionBank.filter(q => q.type === 'mcq');
+    const sa = questionBank.filter(q => q.type === 'sa');
+    const sum = arr => arr.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
+    return {
+      tfCount: tf.length, tfPts: sum(tf),
+      mcqCount: mcq.length, mcqPts: sum(mcq),
+      saCount: sa.length, saPts: sum(sa),
+      totalCount: questionBank.length,
+      totalPts: sum(questionBank)
+    };
+  }
+
+  function formatDateTime(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  // Short Answer Auto-Grading Engine
+  function scoreShortAnswer(question, userText) {
+    const maxPts = Number(question.points) || 8;
+    const text = (userText || '').trim();
+    if (!text) {
+      return {
+        earned: 0,
+        maxPts,
+        matchedLabels: [],
+        missedLabels: (question.keywordGroups || []).map(g => g[0]),
+        orderOk: true,
+        note: '未作答'
+      };
+    }
+
+    const normText = text.toLowerCase().replace(/\s+/g, '');
+    const groups = Array.isArray(question.keywordGroups) && question.keywordGroups.length > 0
+      ? question.keywordGroups
+      : null;
+
+    if (!groups) {
+      // Fallback: character bigram similarity with refAnswer
+      const refNorm = (question.refAnswer || '').toLowerCase().replace(/[\s，。、；：「」『』（）()\-－]/g, '');
+      const ansNorm = text.toLowerCase().replace(/[\s，。、；：「」『』（）()\-－]/g, '');
+      if (!refNorm) return { earned: maxPts, maxPts, matchedLabels: ['已作答'], missedLabels: [], orderOk: true, note: '無預設關鍵詞' };
+      const refSet = new Set();
+      for (let i = 0; i < refNorm.length - 1; i++) refSet.add(refNorm.slice(i, i + 2));
+      let hit = 0;
+      refSet.forEach(bg => { if (ansNorm.includes(bg)) hit++; });
+      const ratio = refSet.size > 0 ? Math.min(1, (hit / refSet.size) * 1.4) : 0;
+      const earned = Math.min(maxPts, roundHalf(ratio * maxPts));
+      return {
+        earned,
+        maxPts,
+        matchedLabels: ratio > 0.2 ? ['部分概念符合參考答案'] : [],
+        missedLabels: ratio < 0.8 ? ['請對照參考答案補充'] : [],
+        orderOk: true,
+        note: '依語意相似度自動估算'
+      };
+    }
+
+    const matchedLabels = [];
+    const missedLabels = [];
+    const matchedPositions = [];
+
+    groups.forEach(group => {
+      let bestPos = -1;
+      for (const kw of group) {
+        const cleanKw = String(kw).trim().toLowerCase().replace(/\s+/g, '');
+        if (!cleanKw) continue;
+        const pos = normText.indexOf(cleanKw);
+        if (pos !== -1 && (bestPos === -1 || pos < bestPos)) {
+          bestPos = pos;
+        }
+      }
+      const label = group.find(g => /[\u4e00-\u9fa5]/.test(g)) || group[0];
+      if (bestPos !== -1) {
+        matchedLabels.push(label);
+        matchedPositions.push(bestPos);
+      } else {
+        missedLabels.push(label);
+      }
+    });
+
+    const ratio = matchedLabels.length / groups.length;
+    let orderOk = true;
+    if (question.requireOrder && matchedPositions.length >= 2) {
+      for (let i = 1; i < matchedPositions.length; i++) {
+        if (matchedPositions[i] < matchedPositions[i - 1]) {
+          orderOk = false;
+          break;
+        }
+      }
+    }
+
+    let earned = roundHalf(ratio * maxPts);
+    let note = `命中 ${matchedLabels.length} / ${groups.length} 項關鍵概念`;
+    if (question.requireOrder && matchedLabels.length === groups.length && !orderOk) {
+      earned = Math.max(0, roundHalf(earned - 0.5));
+      note += '（六項皆提及，但順序略誤扣 0.5 分）';
+    } else if (question.requireOrder && matchedLabels.length === groups.length && orderOk) {
+      note += '，且順序正確';
+    }
+
+    return {
+      earned: Math.min(maxPts, earned),
+      maxPts,
+      matchedLabels,
+      missedLabels,
+      orderOk,
+      note
+    };
+  }
+
+  // Navigation
+  function switchView(viewName) {
+    currentView = viewName;
+    ['home', 'quiz', 'result', 'history', 'admin'].forEach(v => {
+      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+    });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const active = btn.dataset.nav === viewName || (viewName === 'quiz' && btn.dataset.nav === 'home') || (viewName === 'result' && btn.dataset.nav === 'home');
+      btn.className = active
+        ? 'nav-btn px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 text-white transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer'
+        : 'nav-btn px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-emerald-100/85 hover:bg-white/10 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer';
+    });
+
+    if (viewName === 'home') renderHomeStats();
+    if (viewName === 'history') renderHistoryRecentChips();
+    if (viewName === 'admin') renderAdminView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    refreshIcons();
+  }
+
+  // Home View
+  function renderHomeStats() {
+    const s = getBankStats();
+    const grid = document.getElementById('homeStatsGrid');
+    grid.innerHTML = `
+      <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-center">
+        <div class="text-xs font-medium text-slate-500">是非題</div>
+        <div class="text-2xl font-bold text-slate-800 mt-1">${s.tfCount} <span class="text-xs font-normal text-slate-500">題</span></div>
+        <div class="text-[11px] text-olive-700 font-medium mt-0.5">共 ${formatScore(s.tfPts)} 分</div>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-center">
+        <div class="text-xs font-medium text-slate-500">單選題</div>
+        <div class="text-2xl font-bold text-slate-800 mt-1">${s.mcqCount} <span class="text-xs font-normal text-slate-500">題</span></div>
+        <div class="text-[11px] text-olive-700 font-medium mt-0.5">共 ${formatScore(s.mcqPts)} 分</div>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-center">
+        <div class="text-xs font-medium text-slate-500">簡答題</div>
+        <div class="text-2xl font-bold text-slate-800 mt-1">${s.saCount} <span class="text-xs font-normal text-slate-500">題</span></div>
+        <div class="text-[11px] text-olive-700 font-medium mt-0.5">共 ${formatScore(s.saPts)} 分</div>
+      </div>
+      <div class="rounded-xl border border-olive-200 bg-olive-50 p-4 text-center">
+        <div class="text-xs font-semibold text-olive-700">總分滿分</div>
+        <div class="text-2xl font-bold text-olive-800 mt-1">${formatScore(s.totalPts)} <span class="text-xs font-normal text-olive-700">分</span></div>
+        <div class="text-[11px] text-olive-700 font-medium mt-0.5">總計 ${s.totalCount} 題</div>
+      </div>
+    `;
+  }
+
+  // Start Quiz
+  function startQuiz(overrideName) {
+    const nameInput = document.getElementById('takerNameInput');
+    const name = (overrideName !== undefined ? overrideName : nameInput.value).trim();
+    const errEl = document.getElementById('homeNameError');
+
+    if (!name) {
+      errEl.classList.remove('hidden');
+      nameInput.focus();
+      return;
+    }
+    errEl.classList.add('hidden');
+    nameInput.value = name;
+
+    if (questionBank.length === 0) {
+      showToast('目前題庫為空，請先由管理員新增題目。', 'error');
+      return;
+    }
+
+    const doShuffleQ = document.getElementById('shuffleQuestionsToggle').checked;
+    const doShuffleOpt = document.getElementById('shuffleOptionsToggle').checked;
+
+    const buildSection = (type) => {
+      const list = questionBank.filter(q => q.type === type);
+      const ordered = doShuffleQ ? shuffleArray(list) : list;
+      return ordered.map(q => {
+        if (q.type === 'mcq') {
+          const indices = q.options.map((_, idx) => idx);
+          const displayOrder = doShuffleOpt ? shuffleArray(indices) : indices;
+          return {
+            qid: q.id,
+            type: q.type,
+            points: Number(q.points) || 2,
+            text: q.text,
+            options: displayOrder.map(origIdx => q.options[origIdx]),
+            correctDisplayIndex: displayOrder.indexOf(q.answerIndex),
+            userAnswer: null
+          };
+        }
+        if (q.type === 'tf') {
+          return {
+            qid: q.id,
+            type: q.type,
+            points: Number(q.points) || 2,
+            text: q.text,
+            correctAnswer: Boolean(q.answer),
+            userAnswer: null
+          };
+        }
+        return {
+          qid: q.id,
+          type: q.type,
+          points: Number(q.points) || 8,
+          text: q.text,
+          refAnswer: q.refAnswer || '',
+          keywordGroups: q.keywordGroups || [],
+          requireOrder: Boolean(q.requireOrder),
+          userAnswer: ''
+        };
+      });
+    };
+
+    const tfItems = buildSection('tf');
+    const mcqItems = buildSection('mcq');
+    const saItems = buildSection('sa');
+
+    activeQuiz = {
+      takerName: name,
+      shuffled: doShuffleQ || doShuffleOpt,
+      tfItems,
+      mcqItems,
+      saItems,
+      allItems: [...tfItems, ...mcqItems, ...saItems]
+    };
+
+    document.getElementById('quizTakerDisplay').textContent = name;
+    document.getElementById('quizShuffleBadge').classList.toggle('hidden', !activeQuiz.shuffled);
+    renderQuizQuestions();
+    updateQuizProgress();
+    switchView('quiz');
+  }
+
+  function updateQuizProgress() {
+    if (!activeQuiz) return;
+    const total = activeQuiz.allItems.length;
+    const answered = activeQuiz.allItems.filter(it => {
+      if (it.type === 'sa') return (it.userAnswer || '').trim().length > 0;
+      return it.userAnswer !== null && it.userAnswer !== undefined;
+    }).length;
+    document.getElementById('quizAnsweredCount').textContent = answered;
+    document.getElementById('quizTotalCount').textContent = total;
+    const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+    document.getElementById('quizProgressBar').style.width = `${pct}%`;
+  }
+
+  function renderQuizQuestions() {
+    const container = document.getElementById('quizQuestionsContainer');
+    const parts = [];
+
+    // TF Section
+    if (activeQuiz.tfItems.length > 0) {
+      const tfTotalPts = activeQuiz.tfItems.reduce((a, b) => a + b.points, 0);
+      parts.push(`
+        <div id="section-tf" class="scroll-mt-44 space-y-3.5">
+          <div class="flex items-baseline justify-between border-b-2 border-olive-700 pb-2">
+            <h2 class="text-lg font-bold text-slate-800">一、是非題（${activeQuiz.tfItems.length} 題）</h2>
+            <span class="text-xs font-semibold text-olive-700">共 ${formatScore(tfTotalPts)} 分</span>
+          </div>
+          ${activeQuiz.tfItems.map((item, idx) => `
+            <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3" data-qcard="${item.qid}">
+              <div class="flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-olive-100 text-olive-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <div class="flex-1">
+                  <p class="text-slate-800 font-medium leading-relaxed">${escapeHtml(item.text)}</p>
+                  <span class="text-[11px] text-slate-400">${formatScore(item.points)} 分</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pl-0 sm:pl-9">
+                <button type="button" data-tf-qid="${item.qid}" data-tf-val="true" class="tf-choice-btn py-2.5 px-4 rounded-xl border-2 border-slate-200 hover:border-emerald-400 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                  <span>○ 正確</span>
+                </button>
+                <button type="button" data-tf-qid="${item.qid}" data-tf-val="false" class="tf-choice-btn py-2.5 px-4 rounded-xl border-2 border-slate-200 hover:border-rose-400 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                  <span>✕ 錯誤</span>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    // MCQ Section
+    if (activeQuiz.mcqItems.length > 0) {
+      const mcqTotalPts = activeQuiz.mcqItems.reduce((a, b) => a + b.points, 0);
+      parts.push(`
+        <div id="section-mcq" class="scroll-mt-44 space-y-3.5">
+          <div class="flex items-baseline justify-between border-b-2 border-olive-700 pb-2">
+            <h2 class="text-lg font-bold text-slate-800">二、單選題（${activeQuiz.mcqItems.length} 題）</h2>
+            <span class="text-xs font-semibold text-olive-700">共 ${formatScore(mcqTotalPts)} 分</span>
+          </div>
+          ${activeQuiz.mcqItems.map((item, idx) => `
+            <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3" data-qcard="${item.qid}">
+              <div class="flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-olive-100 text-olive-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <div class="flex-1">
+                  <p class="text-slate-800 font-medium leading-relaxed">${escapeHtml(item.text)}</p>
+                  <span class="text-[11px] text-slate-400">${formatScore(item.points)} 分・每題只有一個正確答案</span>
+                </div>
+              </div>
+              <div class="space-y-2 pl-0 sm:pl-9">
+                ${item.options.map((opt, optIdx) => `
+                  <button type="button" data-mcq-qid="${item.qid}" data-mcq-idx="${optIdx}" class="mcq-choice-btn w-full text-left py-2.5 px-4 rounded-xl border-2 border-slate-200 hover:border-olive-400 text-slate-700 text-sm font-medium transition flex items-center gap-3 cursor-pointer">
+                    <span class="opt-num w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${optIdx + 1}</span>
+                    <span>${escapeHtml(opt)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    // SA Section
+    if (activeQuiz.saItems.length > 0) {
+      const saTotalPts = activeQuiz.saItems.reduce((a, b) => a + b.points, 0);
+      parts.push(`
+        <div id="section-sa" class="scroll-mt-44 space-y-3.5">
+          <div class="flex items-baseline justify-between border-b-2 border-olive-700 pb-2">
+            <h2 class="text-lg font-bold text-slate-800">三、簡答題（${activeQuiz.saItems.length} 題）</h2>
+            <span class="text-xs font-semibold text-olive-700">共 ${formatScore(saTotalPts)} 分</span>
+          </div>
+          ${activeQuiz.saItems.map((item, idx) => `
+            <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3" data-qcard="${item.qid}">
+              <div class="flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-olive-100 text-olive-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <div class="flex-1">
+                  <p class="text-slate-800 font-medium leading-relaxed">${escapeHtml(item.text)}</p>
+                  <span class="text-[11px] text-slate-400">${formatScore(item.points)} 分・依關鍵概念自動評分</span>
+                </div>
+              </div>
+              <div class="pl-0 sm:pl-9 space-y-1">
+                <textarea
+                  data-sa-qid="${item.qid}"
+                  rows="4"
+                  placeholder="請輸入您的答案..."
+                  class="sa-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600 focus:border-olive-600 transition"
+                ></textarea>
+                <div class="text-right text-[11px] text-slate-400" id="sa-count-${item.qid}">0 字</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    container.innerHTML = parts.join('');
+
+    // Bind TF Buttons
+    container.querySelectorAll('.tf-choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qid = btn.dataset.tfQid;
+        const val = btn.dataset.tfVal === 'true';
+        const item = activeQuiz.allItems.find(it => it.qid === qid);
+        if (!item) return;
+        item.userAnswer = val;
+        container.querySelectorAll(`[data-tf-qid="${qid}"]`).forEach(b => {
+          const isSelected = (b.dataset.tfVal === 'true') === val;
+          if (isSelected) {
+            b.className = val
+              ? 'tf-choice-btn py-2.5 px-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer'
+              : 'tf-choice-btn py-2.5 px-4 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-800 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer';
+          } else {
+            b.className = 'tf-choice-btn py-2.5 px-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-500 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer';
+          }
+        });
+        updateQuizProgress();
+      });
+    });
+
+    // Bind MCQ Buttons
+    container.querySelectorAll('.mcq-choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qid = btn.dataset.mcqQid;
+        const idx = Number(btn.dataset.mcqIdx);
+        const item = activeQuiz.allItems.find(it => it.qid === qid);
+        if (!item) return;
+        item.userAnswer = idx;
+        container.querySelectorAll(`[data-mcq-qid="${qid}"]`).forEach(b => {
+          const isSelected = Number(b.dataset.mcqIdx) === idx;
+          b.className = isSelected
+            ? 'mcq-choice-btn w-full text-left py-2.5 px-4 rounded-xl border-2 border-olive-600 bg-olive-50 text-olive-900 text-sm font-semibold transition flex items-center gap-3 cursor-pointer'
+            : 'mcq-choice-btn w-full text-left py-2.5 px-4 rounded-xl border-2 border-slate-200 hover:border-olive-300 text-slate-700 text-sm font-medium transition flex items-center gap-3 cursor-pointer';
+          const badge = b.querySelector('.opt-num');
+          badge.className = isSelected
+            ? 'opt-num w-6 h-6 rounded-full bg-olive-700 text-white text-xs font-bold flex items-center justify-center shrink-0'
+            : 'opt-num w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0';
+        });
+        updateQuizProgress();
+      });
+    });
+
+    // Bind SA Textareas
+    container.querySelectorAll('.sa-input').forEach(ta => {
+      ta.addEventListener('input', () => {
+        const qid = ta.dataset.saQid;
+        const item = activeQuiz.allItems.find(it => it.qid === qid);
+        if (!item) return;
+        item.userAnswer = ta.value;
+        const countEl = document.getElementById(`sa-count-${qid}`);
+        if (countEl) countEl.textContent = `${ta.value.length} 字`;
+        updateQuizProgress();
+      });
+    });
+  }
+
+  // Submit & Auto-Grade
+  async function submitQuiz() {
+    if (!activeQuiz) return;
+    const unanswered = activeQuiz.allItems.filter(it =>
+      it.type === 'sa' ? (it.userAnswer || '').trim().length === 0 : it.userAnswer === null
+    ).length;
+
+    if (unanswered > 0) {
+      const ok = await showConfirm(
+        '尚有未作答題目',
+        `您還有 ${unanswered} 題尚未作答，確定要直接交卷並計分嗎？`,
+        '確定交卷',
+        false
+      );
+      if (!ok) return;
+    }
+
+    let tfScore = 0, tfMax = 0;
+    let mcqScore = 0, mcqMax = 0;
+    let saScore = 0, saMax = 0;
+
+    const details = activeQuiz.allItems.map(item => {
+      if (item.type === 'tf') {
+        const correct = item.userAnswer === item.correctAnswer;
+        const earned = correct ? item.points : 0;
+        tfScore += earned;
+        tfMax += item.points;
+        return {
+          qid: item.qid,
+          type: 'tf',
+          text: item.text,
+          points: item.points,
+          earned,
+          correct,
+          userAnswer: item.userAnswer,
+          correctAnswer: item.correctAnswer
+        };
+      }
+      if (item.type === 'mcq') {
+        const correct = item.userAnswer === item.correctDisplayIndex;
+        const earned = correct ? item.points : 0;
+        mcqScore += earned;
+        mcqMax += item.points;
+        return {
+          qid: item.qid,
+          type: 'mcq',
+          text: item.text,
+          points: item.points,
+          earned,
+          correct,
+          options: item.options,
+          userAnswerIndex: item.userAnswer,
+          correctDisplayIndex: item.correctDisplayIndex
+        };
+      }
+      const saRes = scoreShortAnswer(item, item.userAnswer);
+      saScore += saRes.earned;
+      saMax += item.points;
+      return {
+        qid: item.qid,
+        type: 'sa',
+        text: item.text,
+        points: item.points,
+        earned: saRes.earned,
+        correct: saRes.earned === item.points,
+        userAnswer: item.userAnswer,
+        refAnswer: item.refAnswer,
+        matchedLabels: saRes.matchedLabels,
+        missedLabels: saRes.missedLabels,
+        note: saRes.note
+      };
+    });
+
+    const totalScore = roundHalf(tfScore + mcqScore + saScore);
+    const totalMax = roundHalf(tfMax + mcqMax + saMax);
+    const pct = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0;
+
+    const record = {
+      id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name: activeQuiz.takerName,
+      timestamp: new Date().toISOString(),
+      shuffled: activeQuiz.shuffled,
+      tfScore: roundHalf(tfScore), tfMax: roundHalf(tfMax),
+      mcqScore: roundHalf(mcqScore), mcqMax: roundHalf(mcqMax),
+      saScore: roundHalf(saScore), saMax: roundHalf(saMax),
+      totalScore,
+      totalMax,
+      percent: pct,
+      details
+    };
+
+    historyRecords.unshift(record);
+    safeSet(STORAGE_KEYS.history, historyRecords);
+    activeQuiz = null;
+    currentResultFilter = 'all';
+    showResultRecord(record);
+    showToast('交卷成功，已完成自動評分！', 'success');
+  }
+
+  function showResultRecord(record) {
+    activeResultRecord = record;
+    renderResultSummary(record);
+    renderResultDetails(record);
+    document.querySelectorAll('.res-filter-btn').forEach(btn => {
+      const active = btn.dataset.resFilter === currentResultFilter;
+      btn.className = active
+        ? 'res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-olive-700 text-white cursor-pointer'
+        : 'res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 cursor-pointer';
+    });
+    switchView('result');
+  }
+
+  function renderResultSummary(record) {
+    const tone = record.percent >= 80
+      ? { bg: 'from-emerald-800 to-olive-700', badge: '表現優異' }
+      : record.percent >= 60
+      ? { bg: 'from-olive-800 to-olive-600', badge: '達到及格標準' }
+      : { bg: 'from-slate-800 to-slate-700', badge: '建議複習後再測驗' };
+
+    document.getElementById('resultSummaryCard').innerHTML = `
+      <div class="bg-gradient-to-br ${tone.bg} text-white px-6 sm:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-medium">
+            <span>${tone.badge}</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold">${escapeHtml(record.name)} 的測驗成績</h1>
+          <p class="text-xs sm:text-sm text-white/80">測驗時間：${formatDateTime(record.timestamp)}</p>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-2xl px-6 py-4 text-center shrink-0">
+          <div class="text-xs text-white/80 font-medium">總分</div>
+          <div class="text-4xl font-bold tracking-tight mt-0.5">${formatScore(record.totalScore)} <span class="text-base font-normal text-white/75">/ ${formatScore(record.totalMax)}</span></div>
+          <div class="text-sm font-semibold text-emerald-200 mt-0.5">正確率 ${record.percent}%</div>
+        </div>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-center">
+            <div class="text-xs text-slate-500">是非題</div>
+            <div class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">${formatScore(record.tfScore)} <span class="text-xs font-normal text-slate-500">/ ${formatScore(record.tfMax)}</span></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-center">
+            <div class="text-xs text-slate-500">單選題</div>
+            <div class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">${formatScore(record.mcqScore)} <span class="text-xs font-normal text-slate-500">/ ${formatScore(record.mcqMax)}</span></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-center">
+            <div class="text-xs text-slate-500">簡答題</div>
+            <div class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">${formatScore(record.saScore)} <span class="text-xs font-normal text-slate-500">/ ${formatScore(record.saMax)}</span></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button id="retakeQuizBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+            <span>重新測驗</span>
+          </button>
+          <button id="resultToHistoryBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span>查看我的歷史成績</span>
+          </button>
+          <button id="resultToHomeBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition cursor-pointer">
+            返回首頁
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('retakeQuizBtn').addEventListener('click', () => startQuiz(record.name));
+    document.getElementById('resultToHistoryBtn').addEventListener('click', () => {
+      document.getElementById('historyNameInput').value = record.name;
+      renderHistoryResults(record.name);
+      switchView('history');
+    });
+    document.getElementById('resultToHomeBtn').addEventListener('click', () => switchView('home'));
+    refreshIcons();
+  }
+
+  function renderResultDetails(record) {
+    const container = document.getElementById('resultDetailsContainer');
+    const items = currentResultFilter === 'wrong'
+      ? record.details.filter(d => d.earned < d.points)
+      : record.details;
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center text-emerald-800 font-semibold">
+          太棒了！全部題目皆獲得滿分！
+        </div>
+      `;
+      return;
+    }
+
+    const typeLabel = { tf: '是非題', mcq: '單選題', sa: '簡答題' };
+
+    container.innerHTML = items.map((d, idx) => {
+      const full = d.earned >= d.points;
+      const partial = d.earned > 0 && d.earned < d.points;
+      const badgeClass = full
+        ? 'bg-emerald-100 text-emerald-800'
+        : partial
+        ? 'bg-amber-100 text-amber-800'
+        : 'bg-rose-100 text-rose-800';
+      const borderClass = full
+        ? 'border-emerald-200'
+        : partial
+        ? 'border-amber-200'
+        : 'border-rose-200';
+
+      let bodyHtml = '';
+      if (d.type === 'tf') {
+        const userStr = d.userAnswer === null || d.userAnswer === undefined ? '未作答' : (d.userAnswer ? '○ 正確' : '✕ 錯誤');
+        const ansStr = d.correctAnswer ? '○ 正確' : '✕ 錯誤';
+        bodyHtml = `
+          <div class="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
+            <div><span class="text-slate-500">您的作答：</span><span class="font-semibold ${d.correct ? 'text-emerald-700' : 'text-rose-600'}">${userStr}</span></div>
+            <div><span class="text-slate-500">正確答案：</span><span class="font-semibold text-emerald-700">${ansStr}</span></div>
+          </div>
+        `;
+      } else if (d.type === 'mcq') {
+        const userStr = d.userAnswerIndex === null || d.userAnswerIndex === undefined
+          ? '未作答'
+          : `${d.userAnswerIndex + 1}. ${d.options[d.userAnswerIndex]}`;
+        const ansStr = `${d.correctDisplayIndex + 1}. ${d.options[d.correctDisplayIndex]}`;
+        bodyHtml = `
+          <div class="space-y-1.5 text-sm">
+            <div><span class="text-slate-500">您的作答：</span><span class="font-semibold ${d.correct ? 'text-emerald-700' : 'text-rose-600'}">${escapeHtml(userStr)}</span></div>
+            <div><span class="text-slate-500">正確答案：</span><span class="font-semibold text-emerald-700">${escapeHtml(ansStr)}</span></div>
+          </div>
+        `;
+      } else {
+        const matched = (d.matchedLabels || []).map(l => `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-medium">✓ ${escapeHtml(l)}</span>`).join('');
+        const missed = (d.missedLabels || []).map(l => `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-medium">未提及：${escapeHtml(l)}</span>`).join('');
+        bodyHtml = `
+          <div class="space-y-3 text-sm">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <div class="text-xs font-semibold text-slate-500 mb-1">您的作答：</div>
+              <div class="text-slate-800 whitespace-pre-wrap leading-relaxed">${d.userAnswer && d.userAnswer.trim() ? escapeHtml(d.userAnswer) : '<span class="text-slate-400 italic">（未作答）</span>'}</div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-xs text-slate-600 font-medium">自動評分說明：${escapeHtml(d.note || '')}</div>
+              <div class="flex flex-wrap gap-1.5">${matched}${missed}</div>
+            </div>
+            <div class="bg-olive-50 rounded-xl p-3 border border-olive-200/80">
+              <div class="text-xs font-semibold text-olive-800 mb-1">參考答案：</div>
+              <div class="text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(d.refAnswer)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-xl border ${borderClass} p-4 sm:p-5 space-y-3 shadow-xs">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 flex-1">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0 mt-0.5">${typeLabel[d.type]}</span>
+              <p class="font-medium text-slate-800 leading-relaxed text-sm sm:text-base">${idx + 1}. ${escapeHtml(d.text)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${badgeClass}">
+              ${formatScore(d.earned)} / ${formatScore(d.points)} 分
+            </span>
+          </div>
+          <div class="pt-1">${bodyHtml}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // History Lookup View
+  function renderHistoryRecentChips() {
+    const uniqueNames = [...new Set(historyRecords.map(r => r.name))].slice(0, 8);
+    const el = document.getElementById('historyRecentChips');
+    if (uniqueNames.length === 0) {
+      el.innerHTML = '<span class="text-slate-400">目前尚無任何測驗紀錄。</span>';
+      return;
+    }
+    el.innerHTML = '<span class="text-slate-500">曾測驗姓名：</span>' + uniqueNames.map(n => `
+      <button type="button" data-hist-name="${escapeHtml(n)}" class="hist-chip px-2.5 py-1 rounded-full bg-olive-50 hover:bg-olive-100 border border-olive-200 text-olive-800 font-medium transition cursor-pointer">
+        ${escapeHtml(n)}
+      </button>
+    `).join('');
+    el.querySelectorAll('.hist-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.histName;
+        document.getElementById('historyNameInput').value = name;
+        renderHistoryResults(name);
+      });
+    });
+  }
+
+  function renderHistoryResults(queryName) {
+    const container = document.getElementById('historyResultsContainer');
+    const q = (queryName || '').trim();
+    if (!q) {
+      container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">請輸入姓名以查詢您的歷史成績紀錄。</div>';
+      return;
+    }
+    const matches = historyRecords.filter(r => r.name.trim().toLowerCase() === q.toLowerCase());
+    if (matches.length === 0) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+          <div class="text-slate-700 font-semibold">找不到「${escapeHtml(q)}」的測驗紀錄</div>
+          <div class="text-xs text-slate-500">請確認姓名是否與測驗時輸入的完全相同，或立即開始第一次測驗。</div>
+        </div>
+      `;
+      return;
+    }
+
+    const avg = Math.round(matches.reduce((a, r) => a + r.totalScore, 0) / matches.length * 10) / 10;
+    const best = Math.max(...matches.map(r => r.totalScore));
+    const latestMax = matches[0].totalMax;
+
+    container.innerHTML = `
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+          <div class="text-xs text-slate-500">累計測驗次數</div>
+          <div class="text-2xl font-bold text-slate-800 mt-1">${matches.length} <span class="text-xs font-normal text-slate-500">次</span></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+          <div class="text-xs text-slate-500">歷史最高分</div>
+          <div class="text-2xl font-bold text-emerald-700 mt-1">${formatScore(best)} <span class="text-xs font-normal text-slate-400">/ ${formatScore(latestMax)}</span></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+          <div class="text-xs text-slate-500">平均分數</div>
+          <div class="text-2xl font-bold text-olive-700 mt-1">${formatScore(avg)}</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">測驗時間</th>
+              <th class="py-3 px-3 text-center">是非</th>
+              <th class="py-3 px-3 text-center">單選</th>
+              <th class="py-3 px-3 text-center">簡答</th>
+              <th class="py-3 px-3 text-center">總分</th>
+              <th class="py-3 px-4 text-right">詳解</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${matches.map(r => `
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="py-3 px-4 font-medium text-slate-700 whitespace-nowrap">${formatDateTime(r.timestamp)}</td>
+                <td class="py-3 px-3 text-center text-slate-600">${formatScore(r.tfScore)}/${formatScore(r.tfMax)}</td>
+                <td class="py-3 px-3 text-center text-slate-600">${formatScore(r.mcqScore)}/${formatScore(r.mcqMax)}</td>
+                <td class="py-3 px-3 text-center text-slate-600">${formatScore(r.saScore)}/${formatScore(r.saMax)}</td>
+                <td class="py-3 px-3 text-center whitespace-nowrap">
+                  <span class="font-bold text-olive-800">${formatScore(r.totalScore)}</span>
+                  <span class="text-xs text-slate-400">/${formatScore(r.totalMax)} (${r.percent}%)</span>
+                </td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <button type="button" data-open-rec="${r.id}" class="open-rec-btn px-3 py-1.5 rounded-lg bg-olive-50 hover:bg-olive-100 text-olive-800 text-xs font-semibold cursor-pointer">
+                    檢視詳解
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('.open-rec-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = historyRecords.find(r => r.id === btn.dataset.openRec);
+        if (rec) {
+          currentResultFilter = 'all';
+          showResultRecord(rec);
+        }
+      });
+    });
+  }
+
+  // Admin Panel
+  function renderAdminView() {
+    const lockScreen = document.getElementById('adminLockScreen');
+    const dashboard = document.getElementById('adminDashboard');
+    const lockIcon = document.getElementById('adminLockIcon');
+
+    lockIcon.setAttribute('data-lucide', isAdminUnlocked ? 'unlock' : 'lock');
+    lockScreen.classList.toggle('hidden', isAdminUnlocked);
+    dashboard.classList.toggle('hidden', !isAdminUnlocked);
+
+    if (!isAdminUnlocked) {
+      refreshIcons();
+      return;
+    }
+
+    const s = getBankStats();
+    document.getElementById('adminBankSummary').textContent =
+      `目前題庫共 ${s.totalCount} 題（是非 ${s.tfCount}、單選 ${s.mcqCount}、簡答 ${s.saCount}），滿分 ${formatScore(s.totalPts)} 分・累計測驗紀錄 ${historyRecords.length} 筆`;
+
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      const active = btn.dataset.adminTab === currentAdminTab;
+      btn.className = active
+        ? 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-olive-700 text-white transition cursor-pointer'
+        : 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer';
+    });
+
+    ['questions', 'records', 'settings'].forEach(t => {
+      document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== currentAdminTab);
+    });
+
+    if (currentAdminTab === 'questions') renderAdminQuestions();
+    if (currentAdminTab === 'records') renderAdminRecords();
+    refreshIcons();
+  }
+
+  function renderAdminQuestions() {
+    document.querySelectorAll('.qfilter-btn').forEach(btn => {
+      const active = btn.dataset.qfilter === currentQuestionFilter;
+      btn.className = active
+        ? 'qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-olive-700 text-white cursor-pointer'
+        : 'qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 cursor-pointer';
+    });
+
+    const kw = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+    const list = questionBank.filter(q => {
+      if (currentQuestionFilter !== 'all' && q.type !== currentQuestionFilter) return false;
+      if (kw && !q.text.toLowerCase().includes(kw)) return false;
+      return true;
+    });
+
+    const container = document.getElementById('adminQuestionsList');
+    if (list.length === 0) {
+      container.innerHTML = '<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400 text-sm">查無符合條件的題目。</div>';
+      return;
+    }
+
+    const typeMeta = {
+      tf: { label: '是非', cls: 'bg-sky-100 text-sky-800' },
+      mcq: { label: '單選', cls: 'bg-indigo-100 text-indigo-800' },
+      sa: { label: '簡答', cls: 'bg-amber-100 text-amber-800' }
+    };
+
+    container.innerHTML = list.map((q, idx) => {
+      let answerPreview = '';
+      if (q.type === 'tf') {
+        answerPreview = `答案：${q.answer ? '○ 正確' : '✕ 錯誤'}`;
+      } else if (q.type === 'mcq') {
+        answerPreview = `答案：${q.answerIndex + 1}. ${q.options[q.answerIndex]}`;
+      } else {
+        answerPreview = `參考答案：${(q.refAnswer || '').slice(0, 70)}${(q.refAnswer || '').length > 70 ? '…' : ''}`;
+      }
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-olive-300 transition">
+          <div class="space-y-1 flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${typeMeta[q.type].cls}">${typeMeta[q.type].label}</span>
+              <span class="text-xs font-semibold text-slate-500">${formatScore(q.points)} 分</span>
+              <span class="text-xs text-slate-400">#${idx + 1}</span>
+            </div>
+            <p class="text-sm font-medium text-slate-800 break-words">${escapeHtml(q.text)}</p>
+            <p class="text-xs text-slate-500 break-words">${escapeHtml(answerPreview)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-edit-qid="${q.id}" class="edit-q-btn px-3 py-1.5 rounded-lg bg-olive-50 hover:bg-olive-100 text-olive-800 text-xs font-semibold cursor-pointer">編輯</button>
+            <button data-del-qid="${q.id}" class="del-q-btn px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">刪除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.edit-q-btn').forEach(btn => {
+      btn.addEventListener('click', () => openQuestionModal(btn.dataset.editQid));
+    });
+    container.querySelectorAll('.del-q-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const q = questionBank.find(item => item.id === btn.dataset.delQid);
+        if (!q) return;
+        const ok = await showConfirm('刪除題目', `確定要刪除題目「${q.text.slice(0, 30)}…」嗎？`, '確定刪除', true);
+        if (!ok) return;
+        questionBank = questionBank.filter(item => item.id !== q.id);
+        safeSet(STORAGE_KEYS.bank, questionBank);
+        renderAdminView();
+        showToast('已刪除題目', 'info');
+      });
+    });
+  }
+
+  function renderAdminRecords() {
+    const kw = (document.getElementById('adminRecordSearch').value || '').trim().toLowerCase();
+    const list = kw ? historyRecords.filter(r => r.name.toLowerCase().includes(kw)) : historyRecords;
+    const container = document.getElementById('adminRecordsContainer');
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400 text-sm">尚無測驗紀錄。</div>';
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">姓名</th>
+              <th class="py-3 px-3">時間</th>
+              <th class="py-3 px-2 text-center">是非</th>
+              <th class="py-3 px-2 text-center">單選</th>
+              <th class="py-3 px-2 text-center">簡答</th>
+              <th class="py-3 px-3 text-center">總分</th>
+              <th class="py-3 px-4 text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map(r => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.name)}</td>
+                <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${formatDateTime(r.timestamp)}</td>
+                <td class="py-3 px-2 text-center text-slate-600">${formatScore(r.tfScore)}</td>
+                <td class="py-3 px-2 text-center text-slate-600">${formatScore(r.mcqScore)}</td>
+                <td class="py-3 px-2 text-center text-slate-600">${formatScore(r.saScore)}</td>
+                <td class="py-3 px-3 text-center font-bold text-olive-800 whitespace-nowrap">${formatScore(r.totalScore)} / ${formatScore(r.totalMax)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+                  <button data-admin-view-rec="${r.id}" class="admin-view-rec px-2.5 py-1 rounded-lg bg-olive-50 hover:bg-olive-100 text-olive-800 text-xs font-semibold cursor-pointer">檢視</button>
+                  <button data-admin-del-rec="${r.id}" class="admin-del-rec px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">刪除</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('.admin-view-rec').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = historyRecords.find(r => r.id === btn.dataset.adminViewRec);
+        if (rec) {
+          currentResultFilter = 'all';
+          showResultRecord(rec);
+        }
+      });
+    });
+
+    container.querySelectorAll('.admin-del-rec').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const rec = historyRecords.find(r => r.id === btn.dataset.adminDelRec);
+        if (!rec) return;
+        const ok = await showConfirm('刪除測驗紀錄', `確定要刪除「${rec.name}」於 ${formatDateTime(rec.timestamp)} 的成績紀錄嗎？`, '確定刪除', true);
+        if (!ok) return;
+        historyRecords = historyRecords.filter(r => r.id !== rec.id);
+        safeSet(STORAGE_KEYS.history, historyRecords);
+        renderAdminView();
+        showToast('已刪除該筆紀錄', 'info');
+      });
+    });
+  }
+
+  // Question Editor Modal
+  function renderMcqOptionInputs(options = ['', '', '', ''], selectedIdx = 0) {
+    const container = document.getElementById('mcqOptionInputs');
+    container.innerHTML = [0, 1, 2, 3].map(i => `
+      <div class="flex items-center gap-2">
+        <input type="radio" name="qMcqCorrect" value="${i}" ${i === selectedIdx ? 'checked' : ''} class="w-4 h-4 accent-olive-700 shrink-0 cursor-pointer" title="設為正確答案" />
+        <span class="text-xs font-bold text-slate-500 w-4">${i + 1}.</span>
+        <input type="text" data-mcq-opt="${i}" value="${escapeHtml(options[i] || '')}" placeholder="選項 ${i + 1}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600" />
+      </div>
+    `).join('');
+  }
+
+  function syncEditorTypeFields() {
+    const t = document.getElementById('qEditType').value;
+    document.getElementById('qEditTfFields').classList.toggle('hidden', t !== 'tf');
+    document.getElementById('qEditMcqFields').classList.toggle('hidden', t !== 'mcq');
+    document.getElementById('qEditSaFields').classList.toggle('hidden', t !== 'sa');
+  }
+
+  function openQuestionModal(qid = null) {
+    editingQuestionId = qid;
+    const modal = document.getElementById('questionModal');
+    const title = document.getElementById('questionModalTitle');
+    const typeSelect = document.getElementById('qEditType');
+    const ptsInput = document.getElementById('qEditPoints');
+    const textInput = document.getElementById('qEditText');
+
+    if (qid) {
+      const q = questionBank.find(item => item.id === qid);
+      if (!q) return;
+      title.textContent = '編輯題目';
+      typeSelect.value = q.type;
+      ptsInput.value = q.points;
+      textInput.value = q.text;
+      if (q.type === 'tf') {
+        document.querySelector(`input[name="qTfAnswer"][value="${q.answer ? 'true' : 'false'}"]`).checked = true;
+      } else if (q.type === 'mcq') {
+        renderMcqOptionInputs(q.options, q.answerIndex);
+      } else {
+        document.getElementById('qEditRefAnswer').value = q.refAnswer || '';
+        document.getElementById('qEditKeywords').value = (q.keywordGroups || []).map(g => g.join('/')).join('\n');
+      }
+    } else {
+      title.textContent = '新增題目';
+      typeSelect.value = currentQuestionFilter !== 'all' ? currentQuestionFilter : 'tf';
+      ptsInput.value = typeSelect.value === 'sa' ? 8 : 2;
+      textInput.value = '';
+      document.querySelector('input[name="qTfAnswer"][value="true"]').checked = true;
+      renderMcqOptionInputs(['', '', '', ''], 0);
+      document.getElementById('qEditRefAnswer').value = '';
+      document.getElementById('qEditKeywords').value = '';
+    }
+
+    syncEditorTypeFields();
+    modal.classList.remove('hidden');
+  }
+
+  function closeQuestionModal() {
+    document.getElementById('questionModal').classList.add('hidden');
+    editingQuestionId = null;
+  }
+
+  // Event Listeners
+  document.getElementById('brandBtn').addEventListener('click', () => switchView('home'));
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.nav));
+  });
+
+  document.getElementById('startQuizBtn').addEventListener('click', () => startQuiz());
+  document.getElementById('takerNameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') startQuiz();
+  });
+  document.getElementById('quickHistoryBtn').addEventListener('click', () => {
+    const name = document.getElementById('takerNameInput').value.trim();
+    document.getElementById('historyNameInput').value = name;
+    switchView('history');
+    if (name) renderHistoryResults(name);
+  });
+
+  document.getElementById('cancelQuizBtn').addEventListener('click', async () => {
+    const ok = await showConfirm('取消測驗', '取消後目前的作答進度將不會保存，確定要返回首頁嗎？', '確定取消', true);
+    if (ok) {
+      activeQuiz = null;
+      switchView('home');
+    }
+  });
+
+  document.querySelectorAll('[data-jump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.jump);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  document.getElementById('submitQuizBtn').addEventListener('click', submitQuiz);
+
+  document.querySelectorAll('.res-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentResultFilter = btn.dataset.resFilter;
+      document.querySelectorAll('.res-filter-btn').forEach(b => {
+        const active = b.dataset.resFilter === currentResultFilter;
+        b.className = active
+          ? 'res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-olive-700 text-white cursor-pointer'
+          : 'res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 cursor-pointer';
+      });
+      if (activeResultRecord) renderResultDetails(activeResultRecord);
+    });
+  });
+
+  document.getElementById('historySearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    renderHistoryResults(document.getElementById('historyNameInput').value);
+  });
+
+  // Admin Login / Logout
+  document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pwd = document.getElementById('adminPwdInput').value;
+    const err = document.getElementById('adminLoginError');
+    if (pwd === adminPassword) {
+      isAdminUnlocked = true;
+      err.classList.add('hidden');
+      document.getElementById('adminPwdInput').value = '';
+      renderAdminView();
+      showToast('已解鎖題庫管理後台', 'success');
+    } else {
+      err.classList.remove('hidden');
+    }
+  });
+
+  document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+    isAdminUnlocked = false;
+    renderAdminView();
+    showToast('已鎖定管理後台', 'info');
+  });
+
+  document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentAdminTab = btn.dataset.adminTab;
+      renderAdminView();
+    });
+  });
+
+  document.querySelectorAll('.qfilter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentQuestionFilter = btn.dataset.qfilter;
+      renderAdminQuestions();
+    });
+  });
+
+  document.getElementById('adminSearchInput').addEventListener('input', renderAdminQuestions);
+  document.getElementById('adminRecordSearch').addEventListener('input', renderAdminRecords);
+  document.getElementById('addQuestionBtn').addEventListener('click', () => openQuestionModal(null));
+  document.getElementById('closeQuestionModalBtn').addEventListener('click', closeQuestionModal);
+  document.getElementById('cancelQuestionModalBtn').addEventListener('click', closeQuestionModal);
+  document.getElementById('qEditType').addEventListener('change', (e) => {
+    if (!editingQuestionId) {
+      document.getElementById('qEditPoints').value = e.target.value === 'sa' ? 8 : 2;
+    }
+    syncEditorTypeFields();
+    if (e.target.value === 'mcq' && document.querySelectorAll('[data-mcq-opt]').length === 0) {
+      renderMcqOptionInputs(['', '', '', ''], 0);
+    }
+  });
+
+  document.getElementById('questionEditorForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const type = document.getElementById('qEditType').value;
+    const points = Math.max(0.5, Number(document.getElementById('qEditPoints').value) || (type === 'sa' ? 8 : 2));
+    const text = document.getElementById('qEditText').value.trim();
+    if (!text) return;
+
+    const newQ = {
+      id: editingQuestionId || `${type}_${Date.now()}`,
+      type,
+      points,
+      text
+    };
+
+    if (type === 'tf') {
+      const checked = document.querySelector('input[name="qTfAnswer"]:checked');
+      newQ.answer = checked ? checked.value === 'true' : true;
+    } else if (type === 'mcq') {
+      const opts = [0, 1, 2, 3].map(i => {
+        const inp = document.querySelector(`[data-mcq-opt="${i}"]`);
+        return inp ? inp.value.trim() : '';
+      });
+      if (opts.some(o => !o)) {
+        showToast('請完整填寫四個選項內容', 'error');
+        return;
+      }
+      const checked = document.querySelector('input[name="qMcqCorrect"]:checked');
+      newQ.options = opts;
+      newQ.answerIndex = checked ? Number(checked.value) : 0;
+    } else {
+      newQ.refAnswer = document.getElementById('qEditRefAnswer').value.trim();
+      const kwRaw = document.getElementById('qEditKeywords').value.trim();
+      newQ.keywordGroups = kwRaw
+        ? kwRaw.split('\n').map(line => line.split('/').map(k => k.trim()).filter(Boolean)).filter(g => g.length > 0)
+        : [];
+      newQ.requireOrder = editingQuestionId
+        ? Boolean((questionBank.find(item => item.id === editingQuestionId) || {}).requireOrder)
+        : false;
+    }
+
+    if (editingQuestionId) {
+      const idx = questionBank.findIndex(item => item.id === editingQuestionId);
+      if (idx !== -1) questionBank[idx] = newQ;
+      showToast('題目已更新', 'success');
+    } else {
+      questionBank.push(newQ);
+      showToast('已新增題目', 'success');
+    }
+
+    safeSet(STORAGE_KEYS.bank, questionBank);
+    closeQuestionModal();
+    renderAdminView();
+  });
+
+  // Change Password
+  document.getElementById('changePwdForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const oldP = document.getElementById('oldPwdInput').value;
+    const newP = document.getElementById('newPwdInput').value;
+    const confP = document.getElementById('confirmPwdInput').value;
+    if (oldP !== adminPassword) {
+      showToast('目前密碼不正確', 'error');
+      return;
+    }
+    if (newP.length < 4) {
+      showToast('新密碼至少需要 4 碼', 'error');
+      return;
+    }
+    if (newP !== confP) {
+      showToast('兩次輸入的新密碼不一致', 'error');
+      return;
+    }
+    adminPassword = newP;
+    safeSet(STORAGE_KEYS.adminPwd, adminPassword);
+    document.getElementById('changePwdForm').reset();
+    showToast('管理員密碼已更新', 'success');
+  });
+
+  // Export Bank JSON
+  document.getElementById('exportBankBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(questionBank, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `心理戰傷救護題庫_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已匯出題庫 JSON', 'success');
+  });
+
+  // Import Bank JSON
+  document.getElementById('importBankInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!Array.isArray(data) || data.length === 0) throw new Error('Invalid format');
+        questionBank = data;
+        safeSet(STORAGE_KEYS.bank, questionBank);
+        renderAdminView();
+        showToast(`成功匯入 ${data.length} 道題目`, 'success');
+      } catch (err) {
+        showToast('匯入失敗，請確認檔案為正確的 JSON 題庫格式', 'error');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  // Reset Bank
+  document.getElementById('resetBankBtn').addEventListener('click', async () => {
+    const ok = await showConfirm('還原預設題庫', '確定要還原成原本的 35 題預設題庫嗎？目前所做的題庫修改將被覆蓋。', '確定還原', true);
+    if (!ok) return;
+    questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+    safeSet(STORAGE_KEYS.bank, questionBank);
+    renderAdminView();
+    showToast('已還原預設 35 題題庫', 'success');
+  });
+
+  // Export Records CSV
+  document.getElementById('exportRecordsCsvBtn').addEventListener('click', () => {
+    if (historyRecords.length === 0) {
+      showToast('目前沒有可匯出的紀錄', 'info');
+      return;
+    }
+    const header = ['姓名', '測驗時間', '是非題得分', '是非題滿分', '單選題得分', '單選題滿分', '簡答題得分', '簡答題滿分', '總分', '滿分', '正確率(%)'];
+    const rows = historyRecords.map(r => [
+      `"${String(r.name).replace(/"/g, '""')}"`,
+      `"${formatDateTime(r.timestamp)}"`,
+      r.tfScore, r.tfMax, r.mcqScore, r.mcqMax, r.saScore, r.saMax, r.totalScore, r.totalMax, r.percent
+    ]);
+    const csv = '\uFEFF' + [header.join(','), ...rows.map(row => row.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `心理戰傷救護測驗紀錄_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已匯出成績 CSV', 'success');
+  });
+
+  // Initial Boot
+  switchView('home');
+})();
+</script>
+</body>
+</html>
